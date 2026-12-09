@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 import { ResumeFile } from "./resume-storage";
 import { escapeHtml } from "./escape-html";
 import { generateReceiptHTML, generateReceiptNumber, ReceiptData } from "./receipt-generator";
@@ -21,7 +21,7 @@ function getSmtpConfig() {
   };
 }
 
-let transporter: nodemailer.Transporter | null = null;
+let transporter: Transporter | null = null;
 
 /** Official inbox that receives form/application alerts */
 export function getNotificationEmail(): string | undefined {
@@ -36,7 +36,7 @@ export function isEmailConfigured(): boolean {
 /**
  * Get or create email transporter
  */
-function getEmailTransporter(): nodemailer.Transporter | null {
+function getEmailTransporter(): Transporter | null {
   const config = getSmtpConfig();
 
   if (!config.auth?.user || !config.auth?.pass) {

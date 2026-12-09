@@ -12,11 +12,11 @@ import {
 import { logPaymentEvent } from "@/lib/razorpay";
 import { sendDonationReceipt } from "@/lib/email";
 import { siteConfig } from "@/lib/config";
-import { donationRateLimit, getRateLimitHeaders } from "@/lib/rate-limit";
+import { donationVerifyRateLimit, getRateLimitHeaders } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
   try {
-    const rateLimitResult = await donationRateLimit(request);
+    const rateLimitResult = await donationVerifyRateLimit(request);
     if (!rateLimitResult.success) {
       return NextResponse.json(
         { error: "Too many verification attempts. Please try again later." },

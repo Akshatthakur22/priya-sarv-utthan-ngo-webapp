@@ -36,7 +36,11 @@ export const supportCaseSchema = z.object({
   message: messageSchema,
   serviceType: z.enum(['Legal', 'Grievance', 'Welfare']),
   opposingParty: z.string().max(100).optional(),
-  courtDeadline: z.string().datetime().optional(),
+  // Date inputs send "" when left blank and "YYYY-MM-DD" when filled
+  courtDeadline: z.preprocess(
+    (value) => (value === "" || value === null ? undefined : value),
+    z.union([z.iso.date(), z.iso.datetime()]).optional()
+  ),
   department: z.string().max(100).optional(),
 });
 
@@ -104,6 +108,7 @@ export const RATE_LIMITS = {
   contact: { windowMs: 15 * 60 * 1000, maxRequests: 5 }, // 5 requests per 15 minutes
   support: { windowMs: 60 * 60 * 1000, maxRequests: 3 }, // 3 requests per hour
   jobs: { windowMs: 60 * 60 * 1000, maxRequests: 10 }, // 10 applications per hour
-  donation: { windowMs: 15 * 60 * 1000, maxRequests: 3 }, // 3 donations per 15 minutes
+  donation: { windowMs: 15 * 60 * 1000, maxRequests: 5 }, // 5 order attempts per 15 minutes
+  donationVerify: { windowMs: 15 * 60 * 1000, maxRequests: 20 }, // verification of already-captured payments
   admin: { windowMs: 15 * 60 * 1000, maxRequests: 30 }, // 30 admin requests per 15 minutes
 };
