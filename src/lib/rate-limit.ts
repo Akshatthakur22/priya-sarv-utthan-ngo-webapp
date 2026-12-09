@@ -31,8 +31,9 @@ export class RateLimiter {
     // For additional security, you could include user agent hash
     const userAgent = request.headers.get('user-agent') || '';
     const userAgentHash = this.hashString(userAgent.substring(0, 50));
-    
-    return `${ip}:${userAgentHash}`;
+
+    // Namespace by limiter so each endpoint group has its own bucket and window
+    return `${this.identifier}:${ip}:${userAgentHash}`;
   }
 
   private hashString(str: string): string {
@@ -149,6 +150,8 @@ export const contactRateLimit = createRateLimitMiddleware('contact');
 export const supportRateLimit = createRateLimitMiddleware('support');
 export const jobsRateLimit = createRateLimitMiddleware('jobs');
 export const donationRateLimit = createRateLimitMiddleware('donation');
+// Separate, looser limit: verify runs after money is captured and requires a valid signature
+export const donationVerifyRateLimit = createRateLimitMiddleware('donationVerify');
 export const adminRateLimit = createRateLimitMiddleware('admin');
 
 // Helper function to get rate limit headers
